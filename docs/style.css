@@ -45,5 +45,7 @@ footer { position: relative; z-index: 6; background: var(--navy); color: #fff; p
 @media (max-width: 560px) { .log li { grid-template-columns: 3.2rem 1fr; } .log.full small { display: block; margin: 0; } .ask { grid-template-columns: 1fr; } .ideas { display: flex; gap: .9rem; overflow-x: auto; margin-right: -1.1rem; } .ideas > * { flex: 0 0 auto; margin: 0 !important; } .why { grid-template-columns: 1fr; } .why dd { margin-bottom: .4rem; } }
 
 /* link back to the portfolio, top of the page */
-.back{display:inline-block;margin:0 0 .8rem;font-size:.85rem;color:inherit;opacity:.72;text-decoration:none;justify-self:start;align-self:start}
-.back:hover,.back:focus-visible{opacity:1;text-decoration:underline}
+.back{display:inline-flex;flex-wrap:wrap;gap:.4rem 1.25rem;margin:0 0 .8rem;font-size:.85rem;justify-self:start;align-self:start}
+.back a{display:inline-flex;align-items:center;gap:.42em;color:inherit;opacity:.72;text-decoration:none}
+.back a:hover,.back a:focus-visible{opacity:1;text-decoration:underline}
+.back svg{width:1.05em;height:1.05em;flex:none}
