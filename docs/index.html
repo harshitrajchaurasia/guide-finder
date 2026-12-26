@@ -6,36 +6,52 @@
 <link rel="stylesheet" href="style.css">
 </head><body><main>
 <h1>Guide finder</h1>
-<p class="lead">Tell it your problem the way you would tell a colleague. It understands what you mean, pulls the right card, and says so when nobody has written one.</p>
-<form class="ask" id="f"><input type="text" id="q" aria-label="Describe your problem" placeholder="My new phone does not get the sign-in prompt" autocomplete="off"><button id="go" disabled>Find the guide</button></form>
-<div class="ideas" id="ideas"></div><p id="say" role="status">Loading the language model, about 23 MB the first time...</p>
+<p class="lead">Something at work is not working? Say it the way you would tell a colleague. It goes by what you mean, not the exact words, and pulls the card with the steps. If nobody has written one, it says so.</p>
+<form class="ask" id="f"><input type="text" id="q" aria-label="Describe your problem" placeholder="My new phone does not get the sign-in prompt" autocomplete="off" enterkeyhint="search"><button id="go" disabled>Find the guide</button></form>
+<div class="ideas" id="ideas"><span>Or try:</span></div><p id="say" role="status">Loading the language model, about 23 MB the first time.</p>
 <div class="cards"><section id="others" hidden></section><article id="answer" hidden></article></div>
-<div class="drawer"><span class="plate" id="plate">Guides</span></div>
+<section class="drawer" id="drawer"><button class="plate" id="plate" aria-expanded="false" aria-controls="all" disabled>Guides</button><div class="all" id="all" hidden></div></section>
 </main><footer><p>Built by <a href="https://harshit.saakura.dev">Harshit Chaurasia</a> with Transformers.js. The guides belong to a made-up office. What you type stays in your browser. <a href="https://github.com/harshitrajchaurasia/guide-finder">Read the code</a></p></footer>
 <script type="module">
 import * as lib from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
 import {makeFinder} from './finder.js';
 const $=i=>document.getElementById(i), el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e;};
 const WHO={you:'You can do this yourself',it:'For the IT team'};
-const rise=()=>{const a=$('answer');a.hidden=false;a.classList.remove('up');void a.offsetWidth;a.classList.add('up');};
-function guide(r){
-  const box=$('answer'), ol=el('ol'); r.steps.forEach(s=>ol.append(el('li',s)));
-  const why=[]; if(r.matched) why.push('Closest known description: "'+r.matched+'"'); if(r.shared.length) why.push('Shared words: '+r.shared.join(', '));
-  box.replaceChildren(el('p',WHO[r.who],'who'),el('h2',r.title),ol,el('p',why.join('. ')+(why.length?'.':''),'why')); rise();
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// one card up front, the rest stay behind it and can be swapped in
+function deal(cards,front,title,asked){
+  const x=cards[front], box=$('answer'), kids=[];
+  if(x.steps){ const ol=el('ol'); x.steps.forEach(s=>ol.append(el('li',s))); kids.push(el('p',WHO[x.who],'who'),el('h2',x.title),ol); }
+  else kids.push(el('p','Blank card','who'),el('h2','There is no guide for this yet'),el('p','Nothing in the drawer is close enough, so it does not guess. A real help desk would pass this to a person and note that a guide is missing.','none'));
+  if(asked&&x.matched){ const dl=el('dl','','why'), row=(k,v)=>dl.append(el('dt',k),el('dd',v)); row('You wrote',asked); row('This card covers',x.matched); row('Words in common',x.shared.length?x.shared.join(', '):'none, so it matched by meaning alone'); kids.push(dl); }
+  const again=el('button','Ask something else','again'); again.type='button'; again.onclick=()=>{ $('q').focus({preventScroll:true}); $('q').select(); $('f').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'}); }; kids.push(again);
+  box.replaceChildren(...kids); box.hidden=false; box.classList.remove('up'); void box.offsetWidth; box.classList.add('up');
+  behind(title,cards.filter(c=>c!==x),c=>deal(cards,cards.indexOf(c),title,asked));
+  box.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});
 }
-let find, run=0;
+function behind(title,cards,open){
+  $('others').hidden=!cards.length;
+  $('others').replaceChildren(el('h3',title),...cards.map(c=>{const b=el('button',c.steps?c.title:'There is no guide for this yet');b.type='button';b.onclick=()=>open(c);return b;}));
+}
+let guides, find, run=0;
 async function search(){
-  const text=$('q').value.trim(); if(!text||!find) return; const mine=++run, r=await find(text); if(mine!==run) return;
-  $('say').textContent='Searched '+r.results.length+' guides in '+Math.max(1,Math.round(r.ms))+' ms.';
-  if(r.found) guide(r.results[0]); else { $('answer').replaceChildren(el('p','Blank card','who'),el('h2','There is no guide for this yet'),el('p','Nothing here is close enough, so it does not guess. In a real help desk this is where it would hand over to a person, and note that a guide is missing.','none')); rise(); }
-  around(r.found?'Other cards that come close':'The nearest ones, in case they help',r.results.slice(r.found?1:0,r.found?4:3));
+  const text=$('q').value.trim();
+  if(!text){ $('say').textContent='Type your problem first, or pick an example.'; $('q').focus(); return; }
+  if(!find) return;
+  const mine=++run, r=await find(text); if(mine!==run) return; $('q').blur(); drawer(false);
+  $('say').textContent='Checked '+r.results.length+' guides in '+Math.max(1,Math.round(r.ms))+' ms. '+(r.found?'This one fits best.':'None of them fits.');
+  deal(r.found?r.results.slice(0,4):[{},...r.results.slice(0,3)],0,r.found?'Other cards that come close':'The nearest ones, in case they help',text);
 }
-function around(title,near){
-  const h=el('h3',title);
-  $('others').replaceChildren(h,...near.map(x=>{const b=el('button',x.title);b.type='button';b.onclick=()=>{guide(x)};return b;})); $('others').hidden=false;
-}
+function drawer(open){ $('all').hidden=!open; $('plate').setAttribute('aria-expanded',open); $('plate').textContent=open?'Close the drawer':'See all '+guides.length+' guides'; }
 $('f').onsubmit=e=>{e.preventDefault();search()};
-for(const t of ['my new phone does not get the sign-in prompt','nothing comes out when i print','i typed my password into a fake page','laptop wants a 48 digit number','the coffee machine is broken']){const b=el('button',t);b.type='button';b.onclick=()=>{$('q').value=t;search()};$('ideas').append(b);}
-try{ const guides=await (await fetch('guides.json')).json(); $('plate').textContent='Guides, all '+guides.length; around('Three cards from the drawer',[0,7,19].map(i=>({...guides[i],matched:'',shared:[]}))); find=await makeFinder(guides, lib, new URL('models/',location.href).pathname); $('go').disabled=false; $('say').textContent='Ready.'; window.ready=true; if($('q').value) search(); }
+for(const t of ['my new phone does not get the sign-in prompt','nothing comes out when I print','I typed my password into a fake page','laptop wants a 48 digit number','the coffee machine is broken']){const b=el('button',t);b.type='button';b.onclick=()=>{$('q').value=t;search()};$('ideas').append(b);}
+try{
+  guides=await (await fetch('guides.json')).json(); drawer(false); $('plate').disabled=false;
+  $('plate').onclick=()=>{ drawer($('all').hidden); if(!$('all').hidden) $('drawer').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'}); };
+  $('all').append(...guides.map(g=>{const b=el('button',g.title);b.type='button';b.onclick=()=>{drawer(false);deal([g],0,'')};return b;}));
+  behind('Three cards from the drawer',[0,7,19].map(i=>guides[i]),g=>deal([0,7,19].map(i=>guides[i]),[0,7,19].map(i=>guides[i]).indexOf(g),'Three cards from the drawer'));
+  const size={}; find=await makeFinder(guides, lib, new URL('models/',location.href).pathname, p=>{ if(p.status==='progress'&&p.total){ size[p.file]=[p.loaded,p.total]; const v=Object.values(size), all=v.reduce((s,x)=>s+x[1],0); if(all>1e6&&!find) $('say').textContent='Loading the language model, '+Math.round(100*v.reduce((s,x)=>s+x[0],0)/all)+'% of '+Math.round(all/1e6)+' MB. This happens once.'; } });
+  $('go').disabled=false; $('say').textContent='Ready. What you type stays on this device.'; window.ready=true; if($('q').value) search();
+}
 catch(e){ console.error(e); $('say').textContent='The language model could not load. Please reload the page, or try another browser.'; }
 </script></body></html>
