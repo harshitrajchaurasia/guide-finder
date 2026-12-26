@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide finder</title><meta name="description" content="Describe a problem in your own words and get the guide that solves it. Runs in your browser with a small language model.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%236d28d9'/><circle cx='14' cy='14' r='6' fill='none' stroke='white' stroke-width='3'/><path d='m19 19 6 6' stroke='white' stroke-width='3' stroke-linecap='round'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--c:#6d28d9}
+.page{max-width:900px} .ask{display:grid;grid-template-columns:1fr auto;gap:.6rem;margin-top:1.5rem}
+#answer{margin-top:1.8rem} #answer h2{font-size:1.7rem} #answer ol{margin:.9rem 0 0;padding-left:1.3rem}#answer li{margin:.35rem 0}
+.why{font-size:.97rem} .who{color:var(--c);font-weight:600;margin:0}
+#others{margin-top:1.6rem} #others h3{margin-bottom:.4rem} #others button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:.65rem .1rem;font-weight:500} #others button:hover{background:none;color:var(--c)}
+@media(max-width:520px){.ask{grid-template-columns:1fr}}
+</style></head><body><main class="page">
+<h1>Guide finder</h1>
+<p class="lead">Describe a problem the way you would tell a colleague. It finds the guide that solves it by meaning, not by matching words, and says so when there is no guide.</p>
+<form class="ask" id="f"><input type="text" id="q" aria-label="Describe your problem" placeholder="My new phone does not get the sign-in prompt" autocomplete="off"><button class="main" id="go" disabled>Find the guide</button></form>
+<div class="row" id="ideas"></div><p id="say" role="status">Loading the language model, about 23 MB the first time...</p>
+<article class="panel" id="answer" hidden></article><section id="others" hidden></section>
+</main><footer>Built by <a href="https://harshit.saakura.dev">Harshit Chaurasia</a> with Transformers.js. The 28 guides belong to a made-up office. What you type stays in your browser. <a href="https://github.com/harshitrajchaurasia/guide-finder">Read the code</a></footer>
+<script type="module">
+import * as lib from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+import {makeFinder} from './finder.js';
+const $=i=>document.getElementById(i), el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e;};
+const WHO={you:'You can do this yourself',it:'For the IT team'};
+function guide(r,top){
+  const box=$('answer'), ol=el('ol'); r.steps.forEach(s=>ol.append(el('li',s)));
+  const why=[]; if(r.matched) why.push('Closest known description: "'+r.matched+'"'); if(r.shared.length) why.push('Shared words: '+r.shared.join(', '));
+  box.replaceChildren(el('p',WHO[r.who],'who'),el('h2',r.title),ol,el('p',why.join('. ')+(why.length?'.':''),'why')); box.hidden=false;
+}
+let find, run=0;
+async function search(){
+  const text=$('q').value.trim(); if(!text||!find) return; const mine=++run, r=await find(text); if(mine!==run) return;
+  $('say').textContent='Searched '+r.results.length+' guides in '+Math.max(1,Math.round(r.ms))+' ms.';
+  if(r.found) guide(r.results[0]); else { $('answer').replaceChildren(el('h2','There is no guide for this yet'),el('p','Nothing here is close enough, so it does not guess. In a real help desk this is where it would hand over to a person, and note that a guide is missing.')); $('answer').hidden=false; }
+  const near=r.results.slice(r.found?1:0,r.found?4:3), h=el('h3',r.found?'Other guides that come close':'The nearest ones, in case they help');
+  $('others').replaceChildren(h,...near.map(x=>{const b=el('button',x.title);b.type='button';b.onclick=()=>{guide(x);$('answer').scrollIntoView({behavior:'smooth',block:'nearest'})};return b;})); $('others').hidden=false;
+}
+$('f').onsubmit=e=>{e.preventDefault();search()};
+for(const t of ['my new phone does not get the sign-in prompt','nothing comes out when i print','i typed my password into a fake page','laptop wants a 48 digit number','the coffee machine is broken']){const b=el('button',t,'chip');b.type='button';b.onclick=()=>{$('q').value=t;search()};$('ideas').append(b);}
+try{ find=await makeFinder(await (await fetch('guides.json')).json(), lib, new URL('models/',location.href).pathname); $('go').disabled=false; $('say').textContent='Ready.'; window.ready=true; if($('q').value) search(); }
+catch(e){ console.error(e); $('say').textContent='The language model could not load. Please reload the page, or try another browser.'; }
+</script></body></html>

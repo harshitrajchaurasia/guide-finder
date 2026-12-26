@@ -1,0 +1,66 @@
+[
+ {
+  "problem": "wifi keeps dropping since i changed my password",
+  "want": "Connect to the office Wi-Fi"
+ },
+ {
+  "problem": "i cant remember my login",
+  "want": "Reset a forgotten password"
+ },
+ {
+  "problem": "got a new iphone and the approve prompt still goes to the old one",
+  "want": "Move your approval app to a new phone"
+ },
+ {
+  "problem": "blue screen wants a 48 digit number",
+  "want": "Laptop asks for a disk recovery key at startup"
+ },
+ {
+  "problem": "nothing comes out when i print",
+  "want": "Printer shows offline or jobs stay in the queue"
+ },
+ {
+  "problem": "external display stays black",
+  "want": "Second monitor is not detected"
+ },
+ {
+  "problem": "nobody can hear me on calls",
+  "want": "No sound or microphone in video calls"
+ },
+ {
+  "problem": "deleted a spreadsheet by accident",
+  "want": "Recover a deleted file"
+ },
+ {
+  "problem": "my computer takes forever to do anything",
+  "want": "Laptop is very slow"
+ },
+ {
+  "problem": "weird email asking me to click a link about my salary",
+  "want": "Report a suspicious email"
+ },
+ {
+  "problem": "going on holiday next week and want people to know",
+  "want": "Set an out-of-office reply"
+ },
+ {
+  "problem": "someone is joining my team on monday",
+  "want": "Set up a computer for a new starter"
+ },
+ {
+  "problem": "the coffee machine on floor 2 is broken",
+  "want": null
+ },
+ {
+  "problem": "how do i claim travel expenses",
+  "want": null
+ },
+ {
+  "problem": "my badge does not open the parking gate",
+  "want": null
+ },
+ {
+  "problem": "the projector lamp needs replacing",
+  "want": null
+ }
+]

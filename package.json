@@ -1,0 +1,12 @@
+{
+  "name": "guide-finder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/evaluate.mjs test"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "^4.3.2"
+  },
+  "license": "MIT"
+}

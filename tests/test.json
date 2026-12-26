@@ -1,0 +1,98 @@
+[
+ {
+  "problem": "want to read work mail on my mobile",
+  "want": "Set up work email on your phone"
+ },
+ {
+  "problem": "cannot reach internal pages even though vpn says connected",
+  "want": "VPN connects but no internal site opens"
+ },
+ {
+  "problem": "need to work from home tomorrow and open the finance system",
+  "want": "Set up the VPN to work from home"
+ },
+ {
+  "problem": "my phone was stolen and i cannot sign in without the code",
+  "want": "Reset two-step sign-in when the old phone is lost"
+ },
+ {
+  "problem": "account is locked, too many wrong tries",
+  "want": "Unlock an account after too many sign-in attempts"
+ },
+ {
+  "problem": "laptop battery dead and it will not start",
+  "want": "Laptop does not turn on or charge"
+ },
+ {
+  "problem": "how do i use the copier on the third floor from my pc",
+  "want": "Add a printer to your computer"
+ },
+ {
+  "problem": "customers say they never got my message",
+  "want": "Email is not arriving or not sending"
+ },
+ {
+  "problem": "our team needs one address everyone can answer from",
+  "want": "Create a shared mailbox for a team"
+ },
+ {
+  "problem": "the whole project folder is gone from the shared drive",
+  "want": "Restore a shared folder from backup"
+ },
+ {
+  "problem": "i need to see the marketing team's files",
+  "want": "Get access to a shared folder"
+ },
+ {
+  "problem": "where can i download the pdf editor",
+  "want": "Install approved software"
+ },
+ {
+  "problem": "i need a design program that is not on the list",
+  "want": "Install software that is not in the portal"
+ },
+ {
+  "problem": "excel says my subscription is not active",
+  "want": "Assign or remove an office suite licence"
+ },
+ {
+  "problem": "a colleague resigned, what happens to the laptop and mailbox",
+  "want": "Close the account of someone who left"
+ },
+ {
+  "problem": "start the call on the big screen in the conference room",
+  "want": "Join a video meeting from a meeting room"
+ },
+ {
+  "problem": "want an older version of my report back",
+  "want": "Recover a deleted file"
+ },
+ {
+  "problem": "i typed my password into a fake page",
+  "want": "Report a suspicious email"
+ },
+ {
+  "problem": "the air conditioning in our room is too cold",
+  "want": null
+ },
+ {
+  "problem": "how many vacation days do i have left",
+  "want": null
+ },
+ {
+  "problem": "i want to change my bank details for payroll",
+  "want": null
+ },
+ {
+  "problem": "the lift is stuck",
+  "want": null
+ },
+ {
+  "problem": "can i order a standing desk",
+  "want": null
+ },
+ {
+  "problem": "our website shows an error to customers",
+  "want": null
+ }
+]
