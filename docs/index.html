@@ -11,7 +11,83 @@
 <div class="ideas" id="ideas"><span>Or try:</span></div><p id="say" role="status">Getting ready. You can already type your problem.</p>
 <div class="cards riffle"><section id="others" hidden></section><article id="boot"><h2 id="phase">Opening the drawer</h2><i class="bar" id="bar"></i><p class="reason">A small language model starts inside your browser, so nothing you type has to leave it.</p><ol class="log" id="log" tabindex="0" aria-label="What is happening"></ol></article><article id="answer" hidden></article></div>
 <section class="drawer" id="drawer"><button class="plate" id="plate" aria-expanded="false" aria-controls="all" disabled>Guides</button><div class="all" id="all" hidden></div></section>
-</main><footer><p>Built by <a href="https://harshit.saakura.dev">Harshit Chaurasia</a> with Transformers.js. The guides belong to a made-up office. What you type stays in your browser. <a href="https://github.com/harshitrajchaurasia/guide-finder">Read the code</a></p></footer>
+</main>
+<div class="story">
+<section class="how" id="how" aria-labelledby="how-h">
+  <div class="inner">
+    <h2 id="how-h">It goes by what you mean</h2>
+    <p class="sub">The same three steps run for every question, inside your browser.</p>
+    <ol class="flow">
+      <li class="card"><p class="who">You write</p><p class="said">&ldquo;I typed my password into a fake page&rdquo;</p></li>
+      <li class="card num"><p class="who">The model reads it</p><div class="code" id="code" aria-hidden="true"></div><p class="small">384 numbers that stand for its meaning. all-MiniLM-L6-v2, 21.9 MB, on your own processor.</p></li>
+      <li class="card hit"><p class="who">You can do this yourself</p><h3>Report a suspicious email</h3><p class="small">No word in common with its title or how people describe it. It matched by meaning.</p></li>
+    </ol>
+    <ol class="flow two">
+      <li class="card"><p class="who">You write</p><p class="said">&ldquo;the coffee machine is broken&rdquo;</p></li>
+      <li class="card blank"><p class="who">Blank card</p><h3>There is no guide for this yet</h3><p class="small">Nothing is close enough, so it does not guess. A real help desk would pass it to a person.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="proof" id="proof" aria-labelledby="proof-h">
+  <div class="inner">
+    <h2 id="proof-h">Does it work?</h2>
+    <p class="big">I wrote 24 problems in everyday words that it had never seen. It put the right guide first for <strong>17 of the 18</strong> that have one, and said &ldquo;no guide&rdquo; for <strong>all 6</strong> that do not.</p>
+    <ol class="deck" id="deck" role="img" aria-label="24 test problems: 17 right guide first, 1 right guide second or third, 6 correctly told there is no guide"></ol>
+    <ul class="keys">
+      <li><i class="first"></i>Right guide first: 17</li>
+      <li><i class="near"></i>In the first three: 1</li>
+      <li><i class="nog"></i>&ldquo;No guide&rdquo;, rightly: 6</li>
+    </ul>
+    <p class="miss"><b>The one it got wrong:</b> &ldquo;where can i download the pdf editor&rdquo; went to <em>Install software that is not in the portal</em> first, with <em>Install approved software</em> just behind it. It is a small set I wrote myself, so measure it again on your own guides with <code>npm test</code>.</p>
+  </div>
+</section>
+
+<section class="why" id="why" aria-labelledby="why-h">
+  <div class="inner">
+    <h2 id="why-h">Why not keyword search, or a chatbot?</h2>
+    <ul class="cases">
+      <li class="card"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="10" width="34" height="44" rx="5" fill="#fff" stroke="#1e2a5a" stroke-width="3"/><path d="M14 22h22" stroke="#e0393e" stroke-width="3"/><path d="M14 30h18M14 37h14" stroke="#b9d4f0" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="40" r="10" fill="#ffc83d" stroke="#1e2a5a" stroke-width="3.5"/><path d="M51 47l7 7" stroke="#1e2a5a" stroke-width="5" stroke-linecap="round"/><path d="M40 36l8 8M48 36l-8 8" stroke="#1e2a5a" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <h3>Keyword search matches words</h3><p>Search the titles for &ldquo;I typed my password into a fake page&rdquo; and you get <em>Reset a forgotten password</em>: right word, wrong guide. Here it lands on <em>Report a suspicious email</em>.</p></li>
+      <li class="card"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14a5 5 0 0 1 5-5h38a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H28l-10 9v-9h-5a5 5 0 0 1-5-5z" fill="#fff" stroke="#1e2a5a" stroke-width="3" stroke-linejoin="round"/><path d="M17 20h30M17 27h24M17 34h27" stroke="#1e2a5a" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="44" r="8" fill="#e0393e"/><path d="M50 40v5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="48" r="1.4" fill="#fff"/></svg>
+        <h3>A chatbot writes steps anyway</h3><p>They sound right whether or not your IT team wrote them. This only shows guides that exist, and says so when none fits.</p></li>
+      <li class="card"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="12" width="40" height="28" rx="4" fill="#fff" stroke="#1e2a5a" stroke-width="3"/><path d="M6 46h52l-4 6H10z" fill="#2f4187"/><rect x="26" y="20" width="12" height="11" rx="2" fill="#ffc83d" stroke="#1e2a5a" stroke-width="2.5"/><path d="M28.5 20v-3a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#1e2a5a" stroke-width="2.5"/></svg>
+        <h3>Nothing you type leaves</h3><p>&ldquo;I clicked a bad link&rdquo; is not something to send to a website. The model runs on your device, after one download.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="yours" id="yours" aria-labelledby="yours-h">
+  <div class="inner">
+    <h2 id="yours-h">Write a card for your own drawer</h2>
+    <p class="sub">Fill it in and watch the card take shape. Two or three good signs (how people describe the problem) help more than anything else.</p>
+    <div class="make">
+      <form class="cfg" id="cfg" autocomplete="off">
+        <label>Title<input id="g-title" value="Book a meeting room"></label>
+        <fieldset><legend>Who does it</legend><label class="r"><input type="radio" name="who" value="you" checked> The person asking</label><label class="r"><input type="radio" name="who" value="it"> The IT team</label></fieldset>
+        <label>How people say it<input id="g-s1" value="I need a room for a call"><input id="g-s2" value="Where do I reserve the boardroom"><input id="g-s3" value=""></label>
+        <label>Steps, one per line<textarea id="g-steps" rows="4">Open your calendar and start a new meeting.
+Choose Rooms and pick one that is free.
+Send it. The room accepts by itself.</textarea></label>
+      </form>
+      <div class="out">
+        <article class="card preview" aria-live="polite"><p class="who" id="p-who"></p><h3 id="p-title"></h3><ol id="p-steps"></ol></article>
+        <p class="small">Add it to <code>docs/guides.json</code>, then run <code>python -m http.server -d docs</code>.</p>
+        <pre><code id="p-json"></code></pre><button type="button" class="copy" id="copy">Copy the card</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="end" id="contact" aria-labelledby="end-h">
+  <div class="inner">
+    <h2 id="end-h">Rather have it built for you?</h2>
+    <p>I build search and help-desk tools that answer from your own guides and documents.</p>
+    <a class="plate go" href="https://harshit.saakura.dev">See my work</a>
+  </div>
+</section>
+</div>
+<footer><p>Built by <a href="https://harshit.saakura.dev">Harshit Chaurasia</a> with Transformers.js. The guides belong to a made-up office. What you type stays in your browser. <a href="https://github.com/harshitrajchaurasia/guide-finder">Read the code</a></p></footer>
 <script type="module">
 const $=i=>document.getElementById(i), el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e;};
 const WHO={you:'You can do this yourself',it:'For the IT team'};
@@ -84,4 +160,23 @@ try{
   worker.postMessage({guides});
 }
 catch(e){ on.failed({why:'The guides could not load: '+e.message}); }
-</script></body></html>
+</script>
+<script>
+// the story below the drawer: cards come up as they scroll into view; the card builder writes a guide
+document.documentElement.classList.add('js');
+{ const code=document.getElementById('code'); let x=7;  // a fixed pattern, so every visitor sees the same 384 marks
+  for(let k=0;k<384;k++){ x=(x*48271)%2147483647; const i=document.createElement('i'); i.style.setProperty('--h',(.15+(x%1000)/1180).toFixed(2)); i.style.setProperty('--k',k); code.append(i); } }
+{ const deck=document.getElementById('deck'); [...Array(17).fill('first'),'near',...Array(6).fill('nog')].forEach((c,k)=>{ const li=document.createElement('li'); li.className=c; li.style.setProperty('--k',k); deck.append(li); }); }
+const seen=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); seen.unobserve(e.target); } }),{threshold:.2});
+document.querySelectorAll('.story section').forEach(s=>seen.observe(s));
+{ const v=id=>document.getElementById(id).value.trim(), card={};
+  const write=()=>{ card.title=v('g-title')||'A new guide'; card.who=document.querySelector('[name=who]:checked').value;
+    card.signs=['g-s1','g-s2','g-s3'].map(v).filter(Boolean); card.steps=document.getElementById('g-steps').value.split('\n').map(t=>t.trim()).filter(Boolean);
+    document.getElementById('p-who').textContent=card.who==='you'?'You can do this yourself':'For the IT team';
+    document.getElementById('p-title').textContent=card.title;
+    document.getElementById('p-steps').replaceChildren(...card.steps.map(t=>{ const li=document.createElement('li'); li.textContent=t; return li; }));
+    document.getElementById('p-json').textContent=JSON.stringify(card,null,2)+','; };
+  const f=document.getElementById('cfg'); f.addEventListener('input',write); f.addEventListener('submit',e=>e.preventDefault()); write();
+  const b=document.getElementById('copy'); b.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(document.getElementById('p-json').textContent); b.textContent='Copied'; }catch{ getSelection().selectAllChildren(document.getElementById('p-json')); b.textContent='Selected, press Ctrl+C'; } setTimeout(()=>b.textContent='Copy the card',1800); }); }
+</script>
+</body></html>
