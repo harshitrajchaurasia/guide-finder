@@ -7,14 +7,12 @@
 </head><body><main>
 <h1>Guide finder</h1>
 <p class="lead">Something at work is not working? Say it the way you would tell a colleague. It goes by what you mean, not the exact words, and pulls the card with the steps. If nobody has written one, it says so.</p>
-<form class="ask" id="f"><input type="text" id="q" aria-label="Describe your problem" placeholder="My new phone does not get the sign-in prompt" autocomplete="off" enterkeyhint="search"><button id="go" disabled>Find the guide</button></form>
-<div class="ideas" id="ideas"><span>Or try:</span></div><p id="say" role="status">Loading the language model, about 23 MB the first time.</p>
-<div class="cards"><section id="others" hidden></section><article id="answer" hidden></article></div>
+<form class="ask" id="f"><input type="text" id="q" aria-label="Describe your problem" placeholder="My new phone does not get the sign-in prompt" autocomplete="off" enterkeyhint="search"><button id="go">Find the guide</button></form>
+<div class="ideas" id="ideas"><span>Or try:</span></div><p id="say" role="status">Getting ready. You can already type your problem.</p>
+<div class="cards riffle"><section id="others" hidden></section><article id="boot"><h2 id="phase">Opening the drawer</h2><i class="bar" id="bar"></i><p class="reason">A small language model starts inside your browser, so nothing you type has to leave it.</p><ol class="log" id="log" tabindex="0" aria-label="What is happening"></ol></article><article id="answer" hidden></article></div>
 <section class="drawer" id="drawer"><button class="plate" id="plate" aria-expanded="false" aria-controls="all" disabled>Guides</button><div class="all" id="all" hidden></div></section>
 </main><footer><p>Built by <a href="https://harshit.saakura.dev">Harshit Chaurasia</a> with Transformers.js. The guides belong to a made-up office. What you type stays in your browser. <a href="https://github.com/harshitrajchaurasia/guide-finder">Read the code</a></p></footer>
 <script type="module">
-import * as lib from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
-import {makeFinder} from './finder.js';
 const $=i=>document.getElementById(i), el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e;};
 const WHO={you:'You can do this yourself',it:'For the IT team'};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -25,7 +23,7 @@ function deal(cards,front,title,asked){
   else kids.push(el('p','Blank card','who'),el('h2','There is no guide for this yet'),el('p','Nothing in the drawer is close enough, so it does not guess. A real help desk would pass this to a person and note that a guide is missing.','none'));
   if(asked&&x.matched){ const dl=el('dl','','why'), row=(k,v)=>dl.append(el('dt',k),el('dd',v)); row('You wrote',asked); row('This card covers',x.matched); row('Words in common',x.shared.length?x.shared.join(', '):'none, so it matched by meaning alone'); kids.push(dl); }
   const again=el('button','Ask something else','again'); again.type='button'; again.onclick=()=>{ $('q').focus({preventScroll:true}); $('q').select(); $('f').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'}); }; kids.push(again);
-  box.replaceChildren(...kids); box.hidden=false; box.classList.remove('up'); void box.offsetWidth; box.classList.add('up');
+  $('boot').hidden=true; box.replaceChildren(...kids); box.hidden=false; box.classList.remove('up'); void box.offsetWidth; box.classList.add('up');
   behind(title,cards.filter(c=>c!==x),c=>deal(cards,cards.indexOf(c),title,asked));
   box.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});
 }
@@ -33,11 +31,43 @@ function behind(title,cards,open){
   $('others').hidden=!cards.length;
   $('others').replaceChildren(el('h3',title),...cards.map(c=>{const b=el('button',c.steps?c.title:'There is no guide for this yet');b.type='button';b.onclick=()=>open(c);return b;}));
 }
-let guides, find, run=0;
+let guides, ready=false, waiting=false, broken='', run=0;
+// ---- the model works in worker.js. Everything it does shows up as a line on the loading card ----
+const worker=new Worker('worker.js',{type:'module'}), asked=new Map(); let ask=0;
+const find=text=>new Promise(done=>{ asked.set(++ask,done); worker.postMessage({ask:text,id:ask}); });
+const mb=n=>(n/1048576).toFixed(1)+' MB';
+function line(text,more){ const li=el('li'), log=$('log'), end=log.scrollHeight-log.scrollTop-log.clientHeight<40; li.append(el('time',(performance.now()/1000).toFixed(1)+' s'),el('span',text)); if(more) li.lastChild.append(' ',el('small',more)); log.append(li); if(end) log.scrollTop=log.scrollHeight; return li.lastChild; }
+function phase(text,share){ $('phase').textContent=text; $('bar').style.transform=`scaleX(${share})`; }
+// two cards wait behind the log. Once a guide has been read its card drops into the drawer and the next one moves up
+function queue(i){
+  if($('boot').hidden) return;
+  const at=Math.min(i,guides.length-2), next=guides.slice(at,at+2), old=$('others').querySelector('button');
+  if(i&&old&&!calm){ const c=el('div',guides[i-1].title,'filed'); c.style.top=old.offsetTop+'px'; $('boot').before(c); c.animate([{transform:'none'},{transform:'translateY(6rem)'}],{duration:420,easing:'cubic-bezier(.5,0,.8,.6)'}).onfinish=()=>c.remove(); }
+  behind('',next,g=>deal(next,next.indexOf(g),''));
+}
+let fetching, kept=false, count=0;
+const on={
+  library(){ line('Unpacked Transformers.js','the library that runs language models in a browser'); },
+  model(m){ kept=m.kept; phase(kept?'Waking the model':'Fetching the model',.08); fetching=line(kept?'Found all-MiniLM-L6-v2 in your browser\'s cache':'Asked for all-MiniLM-L6-v2','a language model small enough for a phone'); },
+  bytes(m){ if(!m.total) return; if(!kept){ fetching.firstChild.data=m.loaded<m.total?`Fetching all-MiniLM-L6-v2, ${mb(m.loaded)} of ${mb(m.total)}`:`Fetched all-MiniLM-L6-v2, ${mb(m.total)}`; phase('Fetching the model',.08+.5*m.loaded/m.total); }
+    if(m.loaded>=m.total&&!on.woke){ on.woke=true; phase('Starting the model',.6); line('Starting the model','this is the longest step, it runs on your own processor'); } },
+  started(){ line('The model is awake','it turns any sentence into 384 numbers that stand for its meaning'); document.querySelector('.cards').classList.remove('riffle'); },
+  read(m){ count+=m.pieces; const g=guides[m.i]; line('Read "'+g.title+'"','people say: '+g.signs[0]); phase('Reading guide '+(m.i+1)+' of '+guides.length,.62+.38*(m.i+1)/guides.length); queue(m.i+1); },
+  ready(){ const t=(performance.now()/1000).toFixed(1); line('Ready',count+' pieces of text understood in '+t+' seconds'); ready=window.ready=true;
+    setTimeout(()=>{ if(waiting) return search(); if(run) return; idle(); if($('boot').hidden) return; if(calm) return rest(); $('boot').animate([{transform:'none'},{transform:'translateY(110%)'}],{duration:450,easing:'cubic-bezier(.5,0,.8,.6)'}).onfinish=()=>{ if($('boot').hidden) return; rest(); $('others').animate([{transform:'translateY(70%)'},{transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.9,.3,1.1)'}); }; },calm?0:600); },
+  answer(m){ asked.get(m.id)(m.answer); asked.delete(m.id); },
+  failed(m){ console.error(m.why); phase('This did not work',0); line('Stopped',m.why); document.querySelector('.cards').classList.remove('riffle'); $('say').textContent=broken='The language model could not load. Please reload the page, or try another browser. The guides in the drawer still open.'; }
+};
+worker.onmessage=e=>on[e.data.step]?.(e.data); worker.onerror=e=>on.failed({why:e.message||'The browser could not start the model'});
+const link=(t,f)=>{ const b=el('button',t,'again'); b.type='button'; b.onclick=f; return b; };
+function idle(){ $('say').replaceChildren('Ready. What you type stays on this device. ',link('See how it got ready',()=>{
+  $('answer').hidden=$('others').hidden=true; $('phase').textContent='How it got ready'; $('boot').hidden=false; $('log').classList.add('full'); $('log').scrollTop=0; $('say').replaceChildren('Ready. What you type stays on this device. ',link('Close the log',()=>{ rest(); idle(); })); })); }
+function rest(){ $('boot').hidden=true; const three=[0,7,19].map(i=>guides[i]); behind('Three cards from the drawer',three,g=>deal(three,three.indexOf(g),'Three cards from the drawer')); }
 async function search(){
   const text=$('q').value.trim();
   if(!text){ $('say').textContent='Type your problem first, or pick an example.'; $('q').focus(); return; }
-  if(!find) return;
+  if(broken){ $('say').textContent=broken; return; }
+  if(!ready){ $('say').textContent='Got it. You will have your answer as soon as everything is ready.'; waiting=true; return; }
   const mine=++run, r=await find(text); if(mine!==run) return; $('q').blur(); drawer(false);
   $('say').textContent='Checked '+r.results.length+' guides in '+Math.max(1,Math.round(r.ms))+' ms. '+(r.found?'This one fits best.':'None of them fits.');
   deal(r.found?r.results.slice(0,4):[{},...r.results.slice(0,3)],0,r.found?'Other cards that come close':'The nearest ones, in case they help',text);
@@ -49,9 +79,9 @@ try{
   guides=await (await fetch('guides.json')).json(); drawer(false); $('plate').disabled=false;
   $('plate').onclick=()=>{ drawer($('all').hidden); if(!$('all').hidden) $('drawer').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'}); };
   $('all').append(...guides.map(g=>{const b=el('button',g.title);b.type='button';b.onclick=()=>{drawer(false);deal([g],0,'')};return b;}));
-  behind('Three cards from the drawer',[0,7,19].map(i=>guides[i]),g=>deal([0,7,19].map(i=>guides[i]),[0,7,19].map(i=>guides[i]).indexOf(g),'Three cards from the drawer'));
-  const size={}; find=await makeFinder(guides, lib, new URL('models/',location.href).pathname, p=>{ if(p.status==='progress'&&p.total){ size[p.file]=[p.loaded,p.total]; const v=Object.values(size), all=v.reduce((s,x)=>s+x[1],0); if(all>1e6&&!find) $('say').textContent='Loading the language model, '+Math.round(100*v.reduce((s,x)=>s+x[0],0)/all)+'% of '+Math.round(all/1e6)+' MB. This happens once.'; } });
-  $('go').disabled=false; $('say').textContent='Ready. What you type stays on this device.'; window.ready=true; if($('q').value) search();
+  queue(0);
+  line('Opened the drawer',guides.length+' guides, with '+guides.reduce((n,g)=>n+g.signs.length,0)+' ways people describe their problems'); phase('Unpacking the tools',.04);
+  worker.postMessage({guides});
 }
-catch(e){ console.error(e); $('say').textContent='The language model could not load. Please reload the page, or try another browser.'; }
+catch(e){ on.failed({why:'The guides could not load: '+e.message}); }
 </script></body></html>

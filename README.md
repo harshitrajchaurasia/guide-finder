@@ -13,6 +13,8 @@ Describe a problem in your own words and get the guide that solves it. It search
 3. Your sentence gets the same treatment. The closest piece decides, and shared rare words add a little.
 4. Below a cut-off it answers "no guide" instead of guessing.
 
+Starting the model takes a few seconds, so it runs in a worker (`docs/worker.js`) and the page never freezes. The loading card shows each real step as it happens, and you can type your question while it works.
+
 I also tried a second model that reads the sentence and the guide together. On these short, everyday sentences it did worse than step 3 alone, so it is not here.
 
 ## Does it work?
